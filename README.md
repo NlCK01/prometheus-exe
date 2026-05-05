@@ -1,7 +1,5 @@
 # PROMETHEUS.EXE XP
 
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/NlCK01/prometheus-exe?quickstart=1)
-
 ![Prometheus XP agent icon](web/public/win95-icons/w98_msagent.ico)
 
 Prometheus XP is an offensive AI swarm system for security testing. It uses dozens of autonomous agents to automatically probe targets, plan attack paths, execute attack paths, and coordinate agents to automate the entire process.
@@ -186,18 +184,7 @@ The full icon-pack clone is not vendored because the local clone does not includ
 
 External recon/scanning tools are not vendored as binaries. Prometheus XP installs Go-based tools such as `subfinder` and `nuclei` during `./scripts/setup.sh` when possible, and includes wrappers plus install hints for the rest. Run `./bin/prometheus doctor` after setup to see what is missing on your machine.
 
-## Try It In A Codespace
-
-Click **Open in GitHub Codespaces** above. ~90s later VS Code drops you into a working Prometheus instance:
-
-- The Win95 shell auto-opens at the forwarded `:3001` port.
-- The Go API is already running on `:8081`.
-- A bundled OWASP **DVWA** instance ships as the demo target — visible in your browser at the forwarded `:3000` port and reachable from the swarm as the host `dvwa`.
-- The target field on `/scan` and `/swarm` is pre-filled with `dvwa`. Hit Run.
-
-You still need an LLM key. Paste an Anthropic or OpenAI key when the shell asks, or save it as a Codespaces user secret so it survives rebuilds. No key? Run `ollama pull llama3.2:3b` inside the codespace and point the orchestrator at Ollama for a slower, fully local run.
-
-## First Run (Local)
+## First Run
 
 ```bash
 git clone https://github.com/NlCK01/prometheus-xp.git
