@@ -36,29 +36,14 @@ API_PID=$!
 echo "  pid=${API_PID} log=${LOG_API}"
 
 # Wait until the health check answers, then start the web shell.
-api_up=0
 for _ in {1..30}; do
     if curl -fsS http://127.0.0.1:8081/api/v1/health >/dev/null 2>&1; then
-        api_up=1
         break
     fi
     sleep 1
 done
 
-if [[ "${api_up}" -ne 1 ]]; then
-    echo ""
-    echo "WARNING: API did not answer /api/v1/health within 30s."
-    echo "  Last 20 lines of ${LOG_API}:"
-    tail -n 20 "${LOG_API}" 2>/dev/null | sed 's/^/    /' || true
-    echo ""
-    echo "  The web shell will start anyway, but API calls will 502 until the"
-    echo "  Go server is up. Check the log above and run:"
-    echo "    tail -f ${LOG_API}"
-    echo ""
-fi
-
-# Web shell. The dev script in web/package.json already binds :3001; we still
-# pass the flag so the port is explicit when reading this script.
+# Web shell.
 echo "[web] starting on :3001"
 (
     cd web

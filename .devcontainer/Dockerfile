@@ -11,7 +11,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         curl \
         git \
         gnupg \
-        iproute2 \
         jq \
         nmap \
         gobuster \
@@ -44,5 +43,4 @@ RUN go install github.com/projectdiscovery/subfinder/v2/cmd/subfinder@latest \
 # template fetch. Failure is non-fatal; postCreate handles the retry.
 RUN nuclei -update-templates -silent || true
 
-# WORKDIR is set by Codespaces from devcontainer.json's workspaceFolder; no
-# hardcoded path here so forks under different repo names still work.
+WORKDIR /workspaces/prometheus-exe

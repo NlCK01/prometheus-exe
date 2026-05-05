@@ -2,7 +2,7 @@
   "name": "Prometheus Try-It",
   "dockerComposeFile": "docker-compose.yml",
   "service": "dev",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "workspaceFolder": "/workspaces/prometheus-exe",
   "shutdownAction": "stopCompose",
 
   "forwardPorts": [3001, 8081, 3000],
