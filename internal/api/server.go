@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"os"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -31,14 +30,6 @@ type Server struct {
 	runner    *engine.Runner
 	campaigns sync.Map // id -> CampaignState
 	hub       *ws.EventHub
-
-	// demoMode locks campaign creation to demoTargets when set via the
-	// PROMETHEUS_DEMO_MODE=1 environment variable. This is the server-side
-	// defense behind the Codespaces try-it path: even if a visitor edits the
-	// pre-filled target field, the API rejects anything off the allowlist so
-	// the codespace cannot be used as a free attack platform.
-	demoMode    bool
-	demoTargets map[string]struct{}
 }
 
 // CampaignState holds in-memory state for a running campaign.
@@ -102,53 +93,15 @@ func NewServer(port int, cfg *config.Config) *Server {
 	}))
 
 	s := &Server{
-		app:         app,
-		port:        port,
-		cfg:         cfg,
-		runner:      engine.NewRunner(cfg),
-		hub:         ws.NewEventHub(),
-		demoMode:    os.Getenv("PROMETHEUS_DEMO_MODE") == "1",
-		demoTargets: parseDemoTargets(os.Getenv("PROMETHEUS_DEMO_TARGETS")),
+		app:    app,
+		port:   port,
+		cfg:    cfg,
+		runner: engine.NewRunner(cfg),
+		hub:    ws.NewEventHub(),
 	}
 	s.registerRoutes()
 
 	return s
-}
-
-// parseDemoTargets reads the comma-separated allowlist for demo mode and
-// lower-cases every entry. Falls back to the bundled DVWA target when unset
-// or empty so PROMETHEUS_DEMO_MODE=1 alone is a usable, opinionated default.
-func parseDemoTargets(raw string) map[string]struct{} {
-	out := map[string]struct{}{}
-	for _, t := range strings.Split(raw, ",") {
-		t = strings.ToLower(strings.TrimSpace(t))
-		if t != "" {
-			out[t] = struct{}{}
-		}
-	}
-	if len(out) == 0 {
-		out["dvwa"] = struct{}{}
-	}
-	return out
-}
-
-// demoTargetAllowed reports whether the given user-supplied target or scope
-// entry resolves to an allowlisted demo host. Comparison is case-insensitive
-// and tolerates surrounding whitespace.
-func (s *Server) demoTargetAllowed(raw string) bool {
-	key := strings.ToLower(strings.TrimSpace(raw))
-	_, ok := s.demoTargets[key]
-	return ok
-}
-
-// demoTargetList returns the configured demo allowlist as a comma-separated
-// string for human-readable error messages.
-func (s *Server) demoTargetList() string {
-	keys := make([]string, 0, len(s.demoTargets))
-	for k := range s.demoTargets {
-		keys = append(keys, k)
-	}
-	return strings.Join(keys, ", ")
 }
 
 func (s *Server) Start() error {
@@ -192,23 +145,6 @@ func (s *Server) createCampaign(c *fiber.Ctx) error {
 	}
 	if len(req.Scope) == 0 {
 		return c.Status(400).JSON(fiber.Map{"error": apiError{Code: "BAD_REQUEST", Message: "scope is required"}})
-	}
-
-	if s.demoMode {
-		if !s.demoTargetAllowed(req.Target) {
-			return c.Status(403).JSON(fiber.Map{"error": apiError{
-				Code:    "DEMO_TARGET_BLOCKED",
-				Message: fmt.Sprintf("demo mode: target %q is not on the allowlist (%s). Set PROMETHEUS_DEMO_MODE=0 or add to PROMETHEUS_DEMO_TARGETS to scan other hosts.", req.Target, s.demoTargetList()),
-			}})
-		}
-		for _, sc := range req.Scope {
-			if !s.demoTargetAllowed(sc) {
-				return c.Status(403).JSON(fiber.Map{"error": apiError{
-					Code:    "DEMO_SCOPE_BLOCKED",
-					Message: fmt.Sprintf("demo mode: scope entry %q is not on the allowlist (%s)", sc, s.demoTargetList()),
-				}})
-			}
-		}
 	}
 
 	if req.Objective == "" {
