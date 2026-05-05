@@ -35,8 +35,9 @@ export function ScanPageClient() {
     syncFromUrl();
   }, [syncFromUrl]);
 
-  const [target, setTarget] = useState("");
-  const [scope, setScope] = useState("");
+  const demoTarget = process.env.NEXT_PUBLIC_DEMO_TARGET ?? "";
+  const [target, setTarget] = useState(demoTarget);
+  const [scope, setScope] = useState(demoTarget);
   const [objective, setObjective] = useState("find all vulnerabilities");
   const [dryRun, setDryRun] = useState(true);
   const [exploitViaShell, setExploitViaShell] = useState(true);

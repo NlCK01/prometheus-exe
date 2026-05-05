@@ -177,8 +177,9 @@ function mergeEvents(prev: CampaignEvent[], incoming: CampaignEvent[]): Campaign
 }
 
 export default function SwarmPage() {
-  const [target, setTarget] = useState("");
-  const [scope, setScope] = useState("");
+  const demoTarget = process.env.NEXT_PUBLIC_DEMO_TARGET ?? "";
+  const [target, setTarget] = useState(demoTarget);
+  const [scope, setScope] = useState(demoTarget);
   const [presetId, setPresetId] = useState(PRESETS[0].id);
   const [objective, setObjective] = useState(PRESETS[0].objective);
   const [scheduler, setScheduler] = useState<"swarm" | "sequential">("swarm");
