@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   dev:
     build:
@@ -8,10 +6,6 @@ services:
     volumes:
       - ../..:/workspaces:cached
     command: sleep infinity
-    cap_add:
-      - SYS_PTRACE
-    security_opt:
-      - seccomp:unconfined
     environment:
       PROMETHEUS_DEMO_MODE: "1"
       NEXT_PUBLIC_DEMO_TARGET: "dvwa"
@@ -21,8 +15,13 @@ services:
     depends_on:
       - dvwa
 
+  # Demo target: OWASP DVWA. Pinned to amd64 so Apple Silicon contributors fail
+  # loud (or run under emulation) instead of getting a silently-broken target.
+  # NOTE: image tag is :latest. Codespaces pulls fresh on each rebuild; for
+  # production-like uses, pin to a digest.
   dvwa:
     image: vulnerables/web-dvwa:latest
+    platform: linux/amd64
     restart: unless-stopped
     ports:
       - "3000:80"
