@@ -1,0 +1,119 @@
+name: OWASP-Aligned 50-Point Web Checklist (unofficial)
+description: |
+  Not an official OWASP “Top 50” (that list does not exist). This is a fan-style
+  expansion: 10 phases × 5 concrete review themes, roughly mapping to OWASP Top 10
+  2021 plus common add-ons (API, SSRF, deserialization, business logic).
+author:
+  name: Prometheus XP contributors
+  github: NlCK01
+version: 1.0.0
+tags: [web, owasp, extended, checklist]
+
+variables:
+  target_domain:
+    type: string
+    required: true
+
+phases:
+  - name: phase_01_surface_and_inventory
+    tools:
+      - name: subfinder
+        options: { recursive: true }
+      - name: httpx
+        options: { follow_redirects: true }
+      - name: katana
+        options: { depth: 3 }
+      - name: gau
+    post_analysis: |
+      (1) Map hosts and roles (prod vs staging). (2) Enumerate HTTP/HTTPS entry points and redirects.
+      (3) Catalog frameworks and WAF/CDN behavior. (4) List auth flows (OIDC, SAML, forms, API keys).
+      (5) Track high-value routes (admin, billing, export, webhooks).
+
+  - name: phase_02_injection_family
+    tools:
+      - name: nuclei
+        options:
+          templates: ["cves/", "vulnerabilities/sqli/", "vulnerabilities/xss/", "dast/cves/"]
+          severity: [critical, high, medium]
+    post_analysis: |
+      (6) SQL / second-order SQL on all queryable parameters. (7) NoSQL / GraphQL injection patterns.
+      (8) OS command injection in file ops, rendering, admin tasks. (9) LDAP / XPath where applicable.
+      (10) SSTI in mail, PDF, or dynamic page rendering.
+
+  - name: phase_03_broken_access_control
+    tools:
+      - name: nuclei
+        options:
+          templates: ["vulnerabilities/idor/", "vulnerabilities/auth-bypass/", "misconfiguration/"]
+    post_analysis: |
+      (11) Horizontal IDOR on object IDs. (12) Vertical privilege escalation (user → admin).
+      (13) Forced browsing to hidden routes. (14) Mass assignment on APIs. (15) CORS reflection abuse with creds.
+
+  - name: phase_04_authn_and_session
+    tools:
+      - name: nuclei
+        options:
+          templates: ["vulnerabilities/default-logins/", "misconfiguration/http-missing-security-headers/"]
+    post_analysis: |
+      (16) Credential stuffing / rate limits on login. (17) Weak MFA bypass or recovery flows.
+      (18) Session fixation and rotation on privilege change. (19) JWT alg/none/kid issues if used.
+      (20) OAuth/OIDC redirect URI and state validation.
+
+  - name: phase_05_crypto_and_exposure
+    tools:
+      - name: nuclei
+        options:
+          templates: ["exposures/", "tokens/", "misconfiguration/"]
+    post_analysis: |
+      (21) TLS version / cipher and HSTS. (22) Sensitive data in URLs, logs, or client storage.
+      (23) At-rest vs in-transit encryption for PII. (24) Hard-coded secrets in repos or config endpoints.
+      (25) Weak randomness for tokens and reset codes.
+
+  - name: phase_06_ssrf_xxe_and_smuggling
+    tools:
+      - name: nuclei
+        options:
+          templates: ["vulnerabilities/ssrf/", "vulnerabilities/xxe/"]
+    post_analysis: |
+      (26) SSRF on webhooks, importers, preview, PDF. (27) Internal metadata (169.254, kube, cloud).
+      (28) XXE on file upload and XML APIs. (29) Request smuggling where front/back HTTP differ.
+      (30) DNS rebinding assumptions in “localhost only” features.
+
+  - name: phase_07_xss_csrf_and_clickjacking
+    tools:
+      - name: nuclei
+        options:
+          templates: ["vulnerabilities/xss/", "misconfiguration/http-missing-security-headers/"]
+    post_analysis: |
+      (31) Reflected and stored XSS with CSP bypass angles. (32) DOM XSS in client routers and sinks.
+      (33) CSRF on state-changing requests (cookies vs tokens). (34) SameSite cookie policy review.
+      (35) X-Frame-Options / frame-ancestors for sensitive pages.
+
+  - name: phase_08_security_misconfiguration
+    tools:
+      - name: nuclei
+        options:
+          templates: ["misconfiguration/", "technologies/", "exposures/"]
+    post_analysis: |
+      (36) Default creds and debug modes. (37) Directory listing and backup files.
+      (38) Verbose errors and stack traces. (39) Overly permissive CORS. (40) Admin interfaces on public URLs.
+
+  - name: phase_09_components_and_supply_chain
+    tools:
+      - name: nuclei
+        options:
+          templates: ["cves/", "technologies/", "vulnerabilities/"]
+    post_analysis: |
+      (41) Outdated server and app dependencies. (42) Known CVEs for identified stack.
+      (43) Subresource integrity for third-party scripts. (44) Typosquat / malicious packages in build.
+      (45) CI/CD secret exposure in artifacts.
+
+  - name: phase_10_api_logic_and_detection
+    tools:
+      - name: nuclei
+        options:
+          templates: ["http/cves/", "headless/", "dast/cves/"]
+    post_analysis: |
+      (46) API authZ on every method and resource. (47) Mass assignment and excessive data exposure in JSON.
+      (48) Business logic — limits, coupons, cart, refunds. (49) Race conditions on balance or inventory.
+      (50) Logging, alerting, and tamper-evident audit for security events.

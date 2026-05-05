@@ -1,0 +1,97 @@
+/* Minimal shell if the compiled Next/Tailwind CSS bundle fails to load.
+   Mirrors key layout rules + a few pulses so menus and campaign rows still read cleanly. */
+
+:root {
+  --win-desktop: #008080;
+  --win-gray: #c0c0c0;
+  --win-accent: #000080;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  font-size: 11px;
+  font-family: Tahoma, "MS Sans Serif", DejaVu Sans, Verdana, sans-serif;
+  color: #000;
+}
+
+.app-shell {
+  display: flex;
+  height: 100vh;
+  min-height: 480px;
+  padding: 12px;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.win-desktop {
+  background-color: var(--win-desktop);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 1px, rgba(255, 255, 255, 0.05) 1px 2px),
+    repeating-linear-gradient(0deg, transparent 0 1px, rgba(0, 0, 0, 0.06) 1px 2px);
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+.win-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.win-status-footer-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+}
+
+@keyframes pf-soft-blink {
+  50% {
+    opacity: 0.55;
+    filter: saturate(1.35);
+  }
+}
+
+.pf-failsafe-blink {
+  animation: pf-soft-blink 0.95s steps(2, start) infinite;
+}
+
+.pf-muted {
+  font-size: 10px;
+  color: #404040;
+  font-family: "Courier New", Courier, monospace;
+}
+
+.feed-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  background: #e4e4e4;
+  padding: 3px 6px;
+  border: 1px solid #404040;
+  box-sizing: border-box;
+}
+
+.live-led {
+  display: inline-block;
+  font-weight: 700;
+  font-size: 9px;
+  padding: 1px 5px;
+  border: 1px solid #000;
+}
+
+.live-led-online {
+  background: #0f0;
+}
+
+.live-led-busy {
+  background: #ff6;
+}

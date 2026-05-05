@@ -1,0 +1,41 @@
+# Next.js
+web/.next/
+web/.next.*/
+web/out/
+web/node_modules/
+web/node_modules
+web/.env
+web/.env.*
+!web/.env.example
+web/tsconfig.tsbuildinfo
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Local secrets / runtime config
+config.yaml
+.env
+.env.*
+!.env.example
+
+# Reports and generated campaign output
+reports/
+drafts/
+
+# Go (when module exists)
+bin/
+dist/
+/prometheus
+/pentestswarm
+*.exe
+*.test
+coverage.out
+coverage.txt
+coverage.html
+
+# Local runtime data
+*.log
+tmp/
